@@ -27,6 +27,8 @@ build_flags =
   -D WIFI_PASSWORD=\"SUA_SENHA\"
 ```
 
+Se os placeholders nao forem alterados, o firmware interrompe a execucao antes de tentar conectar.
+
 ## Como executar
 
 1. Conecte a placa via USB.

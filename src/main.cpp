@@ -2,21 +2,34 @@
 #include <Network.h>
 #include <WiFi.h>
 #include <ESP_HostedOTA.h>
+#include <cstring>
 
 extern "C" {
 #include "esp32-hal-hosted.h"
 }
 
 #ifndef WIFI_SSID
-#define WIFI_SSID "JoaoDeco"
+#define WIFI_SSID "SEU_WIFI"
 #endif
 
 #ifndef WIFI_PASSWORD
-#define WIFI_PASSWORD "Naotemsenha123"
+#define WIFI_PASSWORD "SUA_SENHA"
 #endif
 
 namespace {
 constexpr uint32_t kConnectTimeoutMs = 25000;
+constexpr const char* kPlaceholderSsid = "SEU_WIFI";
+constexpr const char* kPlaceholderPassword = "SUA_SENHA";
+
+bool credentialsConfigured() {
+  if (strlen(WIFI_SSID) == 0 || strlen(WIFI_PASSWORD) == 0) {
+    return false;
+  }
+  if (strcmp(WIFI_SSID, kPlaceholderSsid) == 0 || strcmp(WIFI_PASSWORD, kPlaceholderPassword) == 0) {
+    return false;
+  }
+  return true;
+}
 
 void printHostedVersions() {
   uint32_t hostMajor = 0;
@@ -76,6 +89,11 @@ void setup() {
     return;
   }
   Serial.println("[WIFI] WiFi.STA.begin() OK.");
+
+  if (!credentialsConfigured()) {
+    Serial.println("[WIFI] Configure WIFI_SSID e WIFI_PASSWORD no platformio.ini antes de rodar.");
+    return;
+  }
 
   if (!connectWiFi()) {
     Serial.println("[HOSTED] Sem Wi-Fi, update nao pode continuar.");
